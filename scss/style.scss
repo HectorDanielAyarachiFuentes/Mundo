@@ -1,0 +1,231 @@
+/* ==========================================================================
+   1. IMPORTS & CONFIGURATION
+   ========================================================================== */
+
+/**
+ * Centralized theme configuration. Using maps for better organization.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+$font-primary: 'Roboto', sans-serif;
+
+$theme-colors: (
+    'bg-dark': #0c0f1a,
+    'text': rgba(255, 255, 255, 0.8),
+    'text-light': #fff,
+    'text-muted': #95a5a6,
+    'text-secondary': #ecf0f1,
+    'panel-bg': rgba(255, 255, 255, 0.03),
+    'panel-bg-hover': rgba(255, 255, 255, 0.07),
+    'panel-border': rgba(255, 255, 255, 0.1),
+    'glow-primary': rgba(144, 238, 255, 0.2),
+    'glow-secondary': rgba(74, 169, 255, 0.15),
+    'shadow-inner': rgba(0, 0, 0, 0.5),
+    'shadow-heading': rgba(255, 255, 255, 0.3),
+    'star-bright': rgba(255, 255, 255, 0.8),
+    'star-dim': rgba(255, 255, 255, 0.6)
+);
+
+$breakpoints: (
+    'mobile': 768px
+);
+
+/* ==========================================================================
+   2. TOOLS & HELPERS
+   ========================================================================== */
+
+/// Function to access theme colors easily.
+/// @param {String} $key - The key of the color in the $theme-colors map.
+/// @return {Color}
+@function t-color($key) {
+    @return map-get($theme-colors, $key);
+}
+
+/// Mixin for responsive breakpoints (mobile-first approach).
+/// @param {String} $size - The key of the breakpoint in the $breakpoints map.
+@mixin breakpoint($size) {
+    @media (max-width: map-get($breakpoints, $size)) {
+        @content;
+    }
+}
+
+/// Mixin for creating a flex container with centering properties.
+@mixin flex-center($direction: row, $justify: center, $align: center) {
+    display: flex;
+    flex-direction: $direction;
+    justify-content: $justify;
+    align-items: $align;
+}
+
+/* ==========================================================================
+   3. KEYFRAMES & PLACEHOLDERS
+   ========================================================================== */
+
+@keyframes move-stars {
+    from { background-position: 0 0; }
+    to { background-position: 0 1000px; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/// Placeholder for a common animation pattern to keep the code DRY.
+%animated-fade-in-up {
+    opacity: 0;
+    animation-name: fadeInUp;
+    animation-timing-function: ease;
+    animation-fill-mode: forwards;
+}
+
+/* ==========================================================================
+   4. BASE STYLES
+   ========================================================================== */
+
+body {
+    font-family: $font-primary;
+    color: t-color('text');
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    text-align: center;
+
+    // Animated starfield background
+    background-color: t-color('bg-dark');
+    background-image: 
+        radial-gradient(circle, t-color('star-bright') 1px, transparent 1px),
+        radial-gradient(circle, t-color('star-dim') 1px, transparent 1px);
+    background-size: 50px 50px, 150px 150px;
+    background-position: 0 0, 75px 75px;
+    animation: move-stars 60s linear infinite;
+}
+
+/* ==========================================================================
+   5. LAYOUT
+   ========================================================================== */
+
+.main-container {
+    @include flex-center(column);
+    height: 100%;
+    padding: 2rem;
+    box-sizing: border-box;
+    background: radial-gradient(ellipse at center, rgba(t-color('bg-dark'), 0.5) 0%, t-color('bg-dark') 90%);
+}
+
+.content-wrapper {
+    @include flex-center;
+    gap: 8rem;
+    width: 100%;
+    max-width: 1000px;
+
+    @include breakpoint('mobile') {
+        flex-direction: column;
+        gap: 4rem;
+    }
+}
+
+/* ==========================================================================
+   6. COMPONENTS
+   ========================================================================== */
+
+.main-container h1 {
+    @extend %animated-fade-in-up;
+    animation-duration: 1s;
+    animation-delay: 0.2s;
+
+    font-size: 3rem;
+    font-weight: 300;
+    color: t-color('text-light');
+    margin: 0 0 4rem;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    text-shadow: 0 0 10px t-color('shadow-heading');
+
+    @include breakpoint('mobile') {
+        font-size: 2.2rem;
+        margin-bottom: 2rem;
+    }
+}
+
+.info-panel {
+    flex: 1;
+    @extend %animated-fade-in-up;
+    animation-duration: 1s;
+    animation-delay: 0.5s;
+
+    transition: transform 0.3s ease, background-color 0.3s ease;
+    padding: 1.5rem;
+    background-color: t-color('panel-bg');
+    border-radius: 8px;
+    border: 1px solid t-color('panel-border');
+
+    &:hover {
+        transform: scale(1.05);
+        background-color: t-color('panel-bg-hover');
+    }
+
+    h2 {
+        font-weight: 400;
+        font-size: 1.2rem;
+        color: t-color('text-muted');
+        margin: 0 0 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    p {
+        font-weight: 300;
+        font-size: 1.5rem;
+        color: t-color('text-secondary');
+        margin: 0;
+    }
+
+    &.left { text-align: right; }
+    &.right { text-align: left; }
+
+    @include breakpoint('mobile') {
+        &.left, &.right { text-align: center; }
+    }
+}
+
+.stage {
+    @include flex-center;
+
+    .sprite {
+        background-image: url('../img/mundo.png');
+        background-repeat: no-repeat;
+        transform: scale(2.5);
+        // Añadimos un margen superior para separarlo del título.
+        // La propiedad 'transform: scale' aumenta el tamaño visual sin afectar el layout,
+        // por lo que este margen compensa el solapamiento visual.
+        margin-top: 2rem;
+        box-shadow: 
+            0 0 30px 5px t-color('glow-primary'), 
+            0 0 60px 20px t-color('glow-secondary'),
+            inset 0 0 20px 5px t-color('shadow-inner');
+        border-radius: 50%;
+        filter: contrast(1.1);
+        // 'image-rendering: crisp-edges' was removed as it's not ideal for
+        // smooth, anti-aliased round objects.
+
+        @include breakpoint('mobile') {
+            transform: scale(2.2);
+        }
+    }
+}
+
+.fade-text {
+    display: inline-block;
+    transition: opacity 0.5s ease-in-out;
+    &.is-fading {
+        opacity: 0;
+    }
+}
